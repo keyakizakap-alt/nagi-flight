@@ -191,7 +191,7 @@ const engine = new Engine(GODOT_CONFIG);
 	});
 
 	if (missing.length || !window.DecompressionStream || location.hash === '#lite') {
-        import('./lite.js').then(module => module.start()).then(() => setStatusMode('hidden')).catch(displayFailureNotice);
+        import('./lite.js?v=3').then(module => module.start()).then(() => setStatusMode('hidden')).catch(displayFailureNotice);
         return;
     }
 setStatusMode('progress');

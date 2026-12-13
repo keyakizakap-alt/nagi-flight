@@ -80,19 +80,29 @@ export async function start() {
   }
   function drawIsland([ix,iz,r]){
     const [a,b,d]=local(ix,7,iz);
-    if(d < -r) return;
-    const [cx,cy]=project(a,b,Math.max(4,d));
-    const k=f/Math.max(4,d);
-    const radius=r*k;
-    const depth=radius*Math.min(1,(y-2.9)/Math.max(4,d));
-    oval(cx,cy+6*k,radius*1.18,depth*1.25,'#65d7cc');
-    oval(cx,cy+5*k,radius*1.09,depth*1.11,'#fada98');
-    oval(cx,cy+2*k,radius,depth+2*k,'#41665f');
-    oval(cx,cy,radius,depth,'#81b565');
+    if(d < -r*1.2) return;
+    function disc(radius,level,color){
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      for(let i=0;i<48;i++){
+        const angle=i*PI/24;
+        const depth=Math.max(.1,d+radius*sin(angle));
+        ctx.lineTo(...project(a+radius*cos(angle),level-y,depth));
+      }
+      ctx.fill();
+    }
+    disc(r*1.18,.1,'#65d7cc');
+    disc(r*1.09,1,'#fada98');
+    disc(r,4,'#41665f');
+    disc(r,7,'#81b565');
     if(r===14){
-      oval(cx,cy,10*k,depth*10/r,'#fff0bb');
-      oval(cx,cy,9.4*k,depth*9.4/r,'#62995f');
-    }else{
+      disc(10,7.1,'#fff0bb');
+      disc(9.4,7.2,'#62995f');
+    }else if(d>2){
+      const [cx,cy]=project(a,b,d);
+      const k=f/d;
+      const radius=r*k;
+      const depth=radius*Math.min(1,(y-2.9)/d);
       for(let i=0;i<11;i++){
         const tx=cx+radius*.77*sin(i*2.4);
         const ty=cy+depth*.54*cos(i*2.4);
@@ -139,26 +149,36 @@ export async function start() {
     }
     const flap=sin(now*.0054)*(flying ? .34 : .07);
     const faces=[];
+    const wingAngles=[0,flap,-flap].map(angle=>[sin(angle),cos(angle)]);
     for(const tri of model){
-      const angle=tri[0]<0?0:tri[0]===0?flap:-flap;
+      const [sa,ca]=wingAngles[tri[0]+1];
       const pts=[];
       let depth=0;
       for(let i=2;i<11;i+=3){
         const u=tri[i]/100,v=tri[i+1]/100,t=tri[i+2]/100;
-        const h1=u*sin(angle)+v*cos(angle),x1=u*cos(angle)-v*sin(angle);
+        const h1=u*sa+v*ca,x1=u*ca-v*sa;
         const h2=h1*cos(pitch)-t*sin(pitch);
         const dist=10-t*cos(pitch)-h1*sin(pitch);
         depth+=dist;
         pts.push(project(x1*cos(bank)-h2*sin(bank),h2*cos(bank)+x1*sin(bank),dist));
       }
+      const [p,q,r]=pts;
+      const area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+      if(tri[0]<0 && area<0) continue;
       faces.push({depth,pts,tint:tri[1]});
     }
     faces.sort((p,q)=>q.depth-p.depth);
+    let currentTint='';
     for(const {pts,tint} of faces){
+      if(tint!==currentTint){
+        if(currentTint)ctx.fill();
+        currentTint=tint;
+        ctx.beginPath();
+      }
       ctx.fillStyle='#'+tint;
-      ctx.beginPath();
-      ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.fill();
+      ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.closePath();
     }
+    ctx.fill();
     const bearing=atan2(a,d-10)*180/PI;
     const direction=abs(bearing)<7?'正面':bearing>0?'右':'左';
     pad.display('凪の翼　'+index+' / 8　'+time.toFixed(1)+' 秒　高度 '+round(y)+' m',
