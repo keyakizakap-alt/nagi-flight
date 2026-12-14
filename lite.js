@@ -125,28 +125,7 @@ export async function start() {
       ctx.fillRect(lx-2*s,ly-14*s,4*s,2*s);
     }
   }
-  function render(now){
-    ctx.fillStyle='#b8e5ed';
-    ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#198baa';
-    ctx.fillRect(0,horizon,w,h);
-    for(let i=0;i<155;i++){
-      const [a,b,d]=local((i*73)%337-90,0,(i*37)%337-228);
-      if(d<2) continue;
-      const [u,v]=project(a,b,d);
-      oval(u,v,3*f/d,Math.max(1,f/d*.06),'#66c4cf');
-    }
-    const depthOf=([a,c])=>local(a,0,c)[2];
-    islands.slice().sort((a,b)=>depthOf(b)-depthOf(a)).forEach(drawIsland);
-    const [a,b,d]=local(...gates[index]);
-    if(index<8 && d>1){
-      const [u,v]=project(a,b,d);
-      ctx.lineWidth=Math.max(3,f*.75/d);
-      ctx.strokeStyle='#ffb31b';
-      ctx.beginPath();
-      ctx.arc(u,v,f*8/d,0,2*PI);
-      ctx.stroke();
-    }
+  function drawOriginal(now){
     const flap=sin(now*.0054)*(flying ? .34 : .07);
     const faces=[];
     const wingAngles=[0,flap,-flap].map(angle=>[sin(angle),cos(angle)]);
@@ -179,6 +158,30 @@ export async function start() {
       ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.closePath();
     }
     ctx.fill();
+  }
+  function render(now){
+    ctx.fillStyle='#b8e5ed';
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#198baa';
+    ctx.fillRect(0,horizon,w,h);
+    for(let i=0;i<155;i++){
+      const [a,b,d]=local((i*73)%337-90,0,(i*37)%337-228);
+      if(d<2) continue;
+      const [u,v]=project(a,b,d);
+      oval(u,v,3*f/d,Math.max(1,f/d*.06),'#66c4cf');
+    }
+    const depthOf=([a,c])=>local(a,0,c)[2];
+    islands.slice().sort((a,b)=>depthOf(b)-depthOf(a)).forEach(drawIsland);
+    const [a,b,d]=local(...gates[index]);
+    if(index<8 && d>1){
+      const [u,v]=project(a,b,d);
+      ctx.lineWidth=Math.max(3,f*.75/d);
+      ctx.strokeStyle='#ffb31b';
+      ctx.beginPath();
+      ctx.arc(u,v,f*8/d,0,2*PI);
+      ctx.stroke();
+    }
+    if (!pad.paint?.(now/1000,flying,bank,pitch)) drawOriginal(now);
     const bearing=atan2(a,d-10)*180/PI;
     const direction=abs(bearing)<7?'正面':bearing>0?'右':'左';
     pad.display('凪の翼　'+index+' / 8　'+time.toFixed(1)+' 秒　高度 '+round(y)+' m',
@@ -198,3 +201,4 @@ export async function start() {
   }
   requestAnimationFrame(frame);
 }
+

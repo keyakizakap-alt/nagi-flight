@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -115,6 +115,7 @@ body {
 @media(max-width:600px){#screen,#reset{top:88px}#info{margin-top:8px}}
 @media(max-height:500px){#info{margin-top:4px;padding:3px 10px}#tip{font-size:12px}}
 </style>
+<canvas id="wyvern" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 <div id="panel" hidden>
  <div id="info"><div id="score"></div><div id="guide"></div></div>
  <button id="screen">全画面</button><button id="reset">リセット</button>
@@ -122,6 +123,7 @@ body {
  <button id="action">離陸</button><div id="tip"></div>
 </div>
 <script src="panel.js"></script>
+<script src="wyvern.js"></script>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -135,7 +137,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12560,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12864,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -191,7 +193,7 @@ const engine = new Engine(GODOT_CONFIG);
 	});
 
 	if (missing.length || !window.DecompressionStream || location.hash === '#lite') {
-        import('./lite.js?v=3').then(module => module.start()).then(() => setStatusMode('hidden')).catch(displayFailureNotice);
+        import('./lite.js?v=4').then(module => module.start()).then(() => setStatusMode('hidden')).catch(displayFailureNotice);
         return;
     }
 setStatusMode('progress');
